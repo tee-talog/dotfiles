@@ -18,8 +18,6 @@ zplug "zsh-users/zsh-syntax-highlighting", defer:2
 zplug "g-plane/zsh-yarn-autocompletions", hook-build:"./zplug.zsh", defer:2
 # Suggest command from history
 zplug "zsh-users/zsh-autosuggestions"
-# exhance cd command
-# zplug "b4b4r07/enhancd", use:init.sh
 
 #------------------#
 # Apply
@@ -205,7 +203,7 @@ alias psah='ps -auxf | grep ${HOME}'
 alias sjis='(){ $* |& iconv -f cp932 -t utf-8 }'
 alias less='less -iWMNR'
 alias crontab='crontab -i'
-# alias grep='(){ \grep "$1" --color=auto }'
+alias grep='(){ \grep "$1" --color=auto }'
 alias joinline='(){ paste -s -d "$1" - }'
 alias splitline='(){ tr "$1" "\n" }'
 alias j='git'
@@ -214,7 +212,22 @@ alias ..='cd ..'
 alias ...='cd ../..'
 alias ....='cd ../../..'
 alias y='yarn'
+alias yd='yarn docker'
+alias yv='yarn watch-vite'
+alias n='npm'
+alias nr='npm run'
+alias nv='npm run watch'
+alias v='vim'
+alias jcom='git checkout master'
+alias jps='git push'
+alias grep='egrep'
+alias rg="rg --pcre2"
+alias sed="gsed"
+alias c="claude"
 alias dockerc='docker-compose'
+alias vim=nvim
+alias e=eza
+alias ee="eza -alh"
 
 function f_checkout_history() {
   # exist branches
@@ -229,7 +242,7 @@ function f_checkout_history() {
     | grep 'moving from' \
     | awk '!a[$8]++{ print $8 }' \
     | while read -r line; do
-      if echo "${branches}" | grep -F "${line}" &>/dev/null; then
+      if echo "${branches}" | egrep -F "${line}" &>/dev/null; then
         echo "${line}"
       fi
     done
@@ -254,23 +267,22 @@ alias changes-select-interactive="git status \
 	| egrep '^\s' \
 	| egrep -v '^$' \
 	| sed -r -e 's/^\s+//g' \
-	| sed -r -e '/^(modified|deleted|new file)/{ b skip }; s/^/4:untracked file:/g; :skip' \
 	| sed -r \
 		-e 's/^new file:\s*/1:new file:/g' \
 		-e 's/modified:\s*/2:modified:/g' \
 		-e 's/deleted:\s*/3:deleted:/g' \
-	| sort -t: -k1,1 -k3,3 \
-	| sed -r \
-		-e 's/^1:new file:/new file:       /g' \
-		-e 's/^2:modified:/modified:       /g' \
-		-e 's/^3:deleted:/deleted:        /g' \
-		-e 's/^4:untracked file:/untracked file: /g' \
-	| peco --on-cancel=error \
-	| sed -r -e 's/^(new file|modified|deleted|untracked file):\s+//'"
-alias csit="changes-select-interactive | xargs git add"
+  | sed -r 's/\x1B\[([0-9]{1,2}(;[0-9]{1,2})?)?[m|K]//g' \
+  | sed -r -e 's/^([^123])/4:untracked file:\1/g' \
+ 	| sort -t: -k1,1 -k3,3 \
+ 	| sed -r \
+ 		-e 's/^1:new file:/new file:       /g' \
+ 		-e 's/^2:modified:/modified:       /g' \
+ 		-e 's/^3:deleted:/deleted:        /g' \
+ 		-e 's/^4:untracked file:/untracked file: /g' \
+ 	| peco --on-cancel=error \
+ 	| sed -r -e 's/^(new file|modified|deleted|untracked file):[^a-zA-Z\/_$]*//g'"
+alias csit="changes-select-interactive"
 alias restore-histfile="mv .histfile .histfile_bad && strings .histfile_bad >.histfile && fc -R .histfile && rm .histfile_bad"
-
-alias update-nodenv="pushd ~/.nodenv/plugins/node-build; git pull origin master; popd"
 
 ## turn off <C-?> shortcut
 #stty stop undef
@@ -324,7 +336,26 @@ export LSCOLORS=cxfxcxdxHxcgcdabagacad
 setopt no_beep
 
 # set default editor
-export EDITOR="$(which nvim)"
+export EDITOR="$(which vim)"
+
+LC_ALL=ja_JP.UTF-8
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+#path=("/opt/homebrew/opt/coreutils/libexec/gnubin/", $path)
+#export PATH="/opt/homebrew/opt/coreutils/libexec/gnubin/":$PATH
+
+# 実験的機能を有効化する
+export CLAUDE_CODE_NO_FLICKER=1
+
+####################
+## Claude Code 用ラッパー
+####################
+if [[ -n "$CLAUDECODE" ]]; then
+  gh() { NO_COLOR=1 GH_PAGER=cat command gh "$@"; }
+  git() { command git --no-pager "$@"; }
+fi
 
 
-export PATH="$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"

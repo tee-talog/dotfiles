@@ -50,6 +50,18 @@ call dein#add(s:dein_src)
 
 "" color: hybrid
 call dein#add('w0ng/vim-hybrid')
+"" commandline color
+call dein#add('itchyny/lightline.vim')
+"" easymotion
+call dein#add('easymotion/vim-easymotion')
+"" improve to move on camelCase
+call dein#add('bkad/CamelCaseMotion')
+"" EditorConfig
+call dein#add('editorconfig/editorconfig-vim')
+"" JSON plugin
+call dein#add('elzr/vim-json')
+"" Git conflict highlighter
+call dein#add('rhysd/conflict-marker.vim')
 "" emmet
 call dein#add('mattn/emmet-vim')
 "" HTML close tag
@@ -58,25 +70,14 @@ call dein#add('vim-scripts/closetag.vim')
 call dein#add('Yggdroot/indentLine')
 "" Show git status column
 call dein#add('airblade/vim-gitgutter')
-"" commandline color
-call dein#add('itchyny/lightline.vim')
 "" repeat macro command
 call dein#add('kana/vim-repeat')
-"" highlight the active window
-"" depends Pynvim
-call dein#add('TaDaa/vimade')
 "" Increment / Decrement date
 call dein#add('tpope/vim-speeddating')
-"" EditorConfig
-call dein#add('editorconfig/editorconfig-vim')
-"" Git conflict highlighter
-call dein#add('rhysd/conflict-marker.vim')
-"" JSON plugin
-call dein#add('elzr/vim-json')
-"" easymotion
-call dein#add('easymotion/vim-easymotion')
-"" improve to move on camelCase
-call dein#add('bkad/CamelCaseMotion')
+
+""" highlight the active window
+""" depends Pynvim
+"call dein#add('TaDaa/vimade')
 
 call dein#end()
 
@@ -338,4 +339,9 @@ nnoremap <C-k> <C-y>
 
 "" easymotion
 map <Leader><Leader> <Plug>(easymotion-prefix)
+
+let g:loaded_python3_provider = 0
+let g:loaded_ruby_provider = 0
+let g:loaded_node_provider = 0
+let g:loaded_perl_provider = 0
 

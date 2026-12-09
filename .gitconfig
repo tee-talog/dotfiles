@@ -20,13 +20,12 @@
   d = diff
   st = stash
   ps = push
-  psc = push origin "$(git rev-parse --abbrev-ref HEAD)"
+  psc = !git push origin "$(git rev-parse --abbrev-ref HEAD)"
   pf = push --force-with-lease
-  pfc = push --force-with-lease origin "$(git rev-parse --abbrev-ref HEAD)"
   pl = pull
-  plc = pull origin "$(git rev-parse --abbrev-ref HEAD)"
+  plc = !git pull origin "$(git rev-parse --abbrev-ref HEAD)"
   ap = add -p
-  aa = add .
+  aa = add -A
   cpick = cherry-pick
   cmt = commit
   comit = commit
@@ -38,10 +37,11 @@
   g = log --graph --all --decorate --color
   dc = diff --cached
   dh = diff HEAD~ HEAD
-  dm = diff master...HEAD
+  dm = diff origin/master...HEAD
   diff-name = diff --name-only
   branch-name = rev-parse --abbrev-ref HEAD
   bn = rev-parse --abbrev-ref HEAD
+  logm = !git log origin/master.."$(git bn)"
 
   merged-feature-branchs = !git branch --merged | sed -r -e 's/^\\*? *//g' | grep -E "^feature/"
   mfb = !git branch --merged | sed -r -e 's/^\\*? *//g' | grep -E "^feature/"
@@ -54,6 +54,7 @@
   parent-branch = !git show-branch | egrep -F '*' | egrep -vF "$(git rev-parse --abbrev-ref HEAD)" | head -1 | awk -F'[]~^[]' '{ print $2 }'
   force-pull-current = !git fetch && git reset --hard origin/"$(git rev-parse --abbrev-ref HEAD)"
   checkout-history = !git reflog | grep -E '^.* +.* +checkout: +' | grep 'moving from' | awk '{ print $8 }' | uniq
+  cz = !npx git-cz
 [merge]
   ff = false
 [pull]
@@ -61,12 +62,16 @@
 [diff]
   algorithm = histogram
   tool = vimdiff
+	wordRegex = [a-zA-Z0-9_]+|[ぁ-ん]+|[ァ-ヶー]+|[一-龥々〇〆]+|.
 [difftool "vimdiff"]
   cmd = vimdiff -o $LOCAL $REMOTE
 [user]
   useConfigOnly = true
+
+[rerere]
+	enabled = true
 [credential]
 	helper = cache --timeout=18000
-
-[url "https://"]
-	insteadOf = git://
+[color]
+	ui = always
+	grep = auto
